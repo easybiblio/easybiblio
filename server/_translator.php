@@ -25,7 +25,9 @@ class Translator {
             if (file_exists($filename)) {
                 $strings = array_map(array($this,'splitStrings'), file($filename));
                 foreach ($strings as $k => $v) {
-					$this->lang[$this->language][$v[0]] = $v[1];
+                    if (count($v) >= 2) {
+                        $this->lang[$this->language][$v[0]] = $v[1];
+                    }
                 }
                 $toReturn = $this->findString($str);
             } else {

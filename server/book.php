@@ -255,4 +255,62 @@ function loadImage() {
   <input type="hidden" name="action" value="<?= ($columns['lost'] == 0 ? 'lost' : 'unlost') ?>"/>
 </form>
 
+
+
+<?php
+
+  if ($fmw->isLoggedInContributor()) {
+
+    $query = "select *, tb_lend.id as lend_id, DATEDIFF(IF(date_return IS NULL,now(),date_return), date_lend) as late_days from (select * from tb_lend where book_id = " . $id . ") tb_lend left join tb_person on tb_lend.person_id = tb_person.id order by date_lend";
+    $datas = $database->query($query)->fetchAll();
+    if (!empty($datas)) {
+
+?>
+
+<!-- List of people that lent this book -->
+<br/><br/>
+<table class="table table-hover">
+    <tr>
+        <th><?= $t->__('db.lend.date_lend') ?></th>
+        <th><?= $t->__('db.lend.date_return') ?></th>
+        <th><?= $t->__('reportLendPerPerson.label.days') ?></th>
+        <th><?= $t->__('db.person.name') ?></th>
+    </tr>
+<?php
+
+$counter = 0;
+foreach($datas as $row) {
+    $counter++;
+    $fmw->escapeHtmlArray($row);
+    if (!isset($row['date_return'])) {
+        echo "<tr class='success'>";
+    } else {
+        echo "<tr>";
+    }
+    echo "<td>";
+    echo $row['date_lend'];
+    echo "</td>";
+    echo "<td>";
+    echo $row['date_return'];
+    echo "</td>";
+    echo "<td>";
+    echo $row['late_days'];
+    echo "</td>";
+    echo "<td>";
+    echo "<a href='person.php?id=" . $row['id'] . "'>" . $row['name'] . '</a>';
+    echo "</td>";
+    echo "</tr>\n";
+}
+
+?>
+
+</table>
+
+
+<?php
+  } // endif
+  } // endif
+?>
+
+
 <?php include '_footer.php' ?>

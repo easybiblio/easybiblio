@@ -40,10 +40,14 @@ class Framework {
   }
 
   function getPostOrArray($columns, $key) {
-      $value = $_POST[$key];
-      if (!isset($value)) {
+      if (isset($_POST[$key])) {
+          $value = $_POST[$key];
+      } elseif (isset($columns[$key])) {
           $value = $columns[$key];
+      } else {
+          $value = '';
       }
+
       return trim($value);
   }
 
@@ -55,10 +59,14 @@ class Framework {
 
   // Helper function to select elements in a <Select> HTML
   function getPostOrArraySelected($columns, $key, $valueToCheck) {
-      $value = $_POST[$key];
-      if (!isset($value)) {
+      if (isset($_POST[$key])) {
+          $value = $_POST[$key];
+      } elseif (isset($columns[$key])) {
           $value = $columns[$key];
+      } else {
+          $value = '';
       }
+
       return $value == $valueToCheck ? "selected" : "";
   }
 
@@ -148,8 +156,7 @@ class Framework {
 
   // Check if there is a logged user
   function isLoggedIn() {
-      $userType = $_SESSION['_ebb_usertype'];
-      return isset($userType);
+      return isset($_SESSION['_ebb_usertype']);
   }
     
   // Check if the connected user is Administrator
@@ -173,11 +180,10 @@ class Framework {
   }
     
   private function isUser($userType) {
-      $sessionUserType = $_SESSION['_ebb_usertype'];
-      if (isset($sessionUserType) && $sessionUserType >= $userType) {
-          return true;
-      }
-      return false;
+    if (isset($_SESSION['_ebb_usertype']) && $_SESSION['_ebb_usertype'] >= $userType) {
+        return true;
+    }
+    return false;
   }
 
   // Check if the logged user has a userType equals or bigger than the required one.
